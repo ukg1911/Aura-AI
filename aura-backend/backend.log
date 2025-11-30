@@ -1,0 +1,13 @@
+nohup: ignoring input
+
+> aura-backend@1.0.0 start
+> node src/app.js
+
+[dotenv@17.2.3] injecting env (9) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+✅ Database synced successfully
+Aura Backend running on port 4000
+Masumi Registry: http://localhost:3000/api/v1
+Masumi Payment: http://localhost:3001/api/v1/payment
+Fetching payment source details...
+🔵 Fetching Wallet Details from Masumi...
+Killed

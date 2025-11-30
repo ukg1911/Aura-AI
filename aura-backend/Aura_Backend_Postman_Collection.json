@@ -1,0 +1,339 @@
+{
+    "info": {
+        "name": "Aura Backend API",
+        "description": "Complete API collection for Aura Network Backend",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. User Registration",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"interests\": [\"laptop\", \"travel\", \"technology\"],\n  \"minBidADA\": 5,\n  \"maxAdsPerDay\": 10,\n  \"walletAddress\": \"addr_test_user_alice_wallet_123\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user/register",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user",
+                        "register"
+                    ]
+                },
+                "description": "Register a new user. Save the returned userId for subsequent requests.\n\nExpected Output:\n- Status: 201\n- Returns user object with generated UUID\n- User is registered on Masumi Registry"
+            },
+            "response": []
+        },
+        {
+            "name": "2. Update User Preferences",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"interests\": [\"laptop\", \"coding\", \"ai\"],\n  \"minBidADA\": 7\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user/update-preferences",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user",
+                        "update-preferences"
+                    ]
+                },
+                "description": "Update user preferences. Replace userId with the ID from registration.\n\nExpected Output:\n- Status: 200\n- Returns updated user preferences"
+            },
+            "response": []
+        },
+        {
+            "name": "3. Create Marketer Campaign (Valid)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"marketerDid\": \"did:cardano:marketer_tech_company\",\n  \"adCategory\": \"laptop\",\n  \"bidAmountADA\": 10,\n  \"creativeFile\": \"http://ipfs.io/ipfs/QmTestLaptopAd\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/marketer/create-campaign",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "marketer",
+                        "create-campaign"
+                    ]
+                },
+                "description": "Create a valid campaign for 'laptop' category. Save the campaignId.\n\nExpected Output:\n- Status: 201\n- Returns campaign object with generated UUID\n- Campaign status: ACTIVE"
+            },
+            "response": []
+        },
+        {
+            "name": "4. Create Marketer Campaign (Gambling - Should Work)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"marketerDid\": \"did:cardano:evil_marketer\",\n  \"adCategory\": \"gambling\",\n  \"bidAmountADA\": 100,\n  \"creativeFile\": \"http://ipfs.io/ipfs/QmGamblingAd\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/marketer/create-campaign",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "marketer",
+                        "create-campaign"
+                    ]
+                },
+                "description": "Create a gambling campaign. Campaign creation succeeds, but discovery will reject it.\n\nExpected Output:\n- Status: 201\n- Campaign created successfully\n- Save campaignId for testing rejection"
+            },
+            "response": []
+        },
+        {
+            "name": "5. Discover Matching Users (Valid Campaign)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"campaignId\": \"REPLACE_WITH_LAPTOP_CAMPAIGN_ID_FROM_STEP_3\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/marketer/discover-matching-users",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "marketer",
+                        "discover-matching-users"
+                    ]
+                },
+                "description": "Discover users who match the laptop campaign.\n\nExpected Output:\n- Status: 200\n- matchedUsersCount: 1 (or more if you registered multiple users)\n- acceptedUserIds: array with user IDs who accepted\n- User from Step 1 should be in the list"
+            },
+            "response": []
+        },
+        {
+            "name": "6. Discover Matching Users (Gambling - Should Reject)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"campaignId\": \"REPLACE_WITH_GAMBLING_CAMPAIGN_ID_FROM_STEP_4\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/marketer/discover-matching-users",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "marketer",
+                        "discover-matching-users"
+                    ]
+                },
+                "description": "Try to discover users for gambling campaign.\n\nExpected Output:\n- Status: 200\n- matchedUsersCount: 0\n- acceptedUserIds: [] (empty array)\n- Gambling is automatically rejected by all user agents"
+            },
+            "response": []
+        },
+        {
+            "name": "7. Pay User (Execute Ad)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"campaignId\": \"REPLACE_WITH_LAPTOP_CAMPAIGN_ID_FROM_STEP_3\",\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"marketerWallet\": \"addr_test_marketer_wallet_999\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/marketer/pay-user",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "marketer",
+                        "pay-user"
+                    ]
+                },
+                "description": "Execute payment to user for viewing the ad.\n\nExpected Output:\n- Status: 200\n- status: SUCCESS\n- transaction object with txHash\n- masumiResponse with payment details\n- User's adsViewedToday counter incremented"
+            },
+            "response": []
+        },
+        {
+            "name": "8. User Agent - Evaluate Offer (Direct Test)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"advertiserId\": \"did:cardano:test_advertiser\",\n  \"adCategory\": \"laptop\",\n  \"amountOfferedADA\": 10,\n  \"creativeCID\": \"QmTestCID\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user-agent/evaluate-offer",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user-agent",
+                        "evaluate-offer"
+                    ]
+                },
+                "description": "Directly test the User Agent evaluation logic.\n\nExpected Output:\n- Status: 200\n- status: ACCEPT\n- userId and amountAccepted returned"
+            },
+            "response": []
+        },
+        {
+            "name": "9. User Agent - Reject Low Bid",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"advertiserId\": \"did:cardano:cheap_advertiser\",\n  \"adCategory\": \"laptop\",\n  \"amountOfferedADA\": 2,\n  \"creativeCID\": \"QmTestCID\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user-agent/evaluate-offer",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user-agent",
+                        "evaluate-offer"
+                    ]
+                },
+                "description": "Test rejection due to low bid (2 ADA < 5 ADA minimum).\n\nExpected Output:\n- Status: 200\n- status: REJECT\n- reason: 'Bid too low. Minimum required: 5 ADA'"
+            },
+            "response": []
+        },
+        {
+            "name": "10. User Agent - Reject Category Mismatch",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"advertiserId\": \"did:cardano:food_advertiser\",\n  \"adCategory\": \"food\",\n  \"amountOfferedADA\": 10,\n  \"creativeCID\": \"QmTestCID\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user-agent/evaluate-offer",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user-agent",
+                        "evaluate-offer"
+                    ]
+                },
+                "description": "Test rejection due to category mismatch (food not in user interests).\n\nExpected Output:\n- Status: 200\n- status: REJECT\n- reason: 'Category mismatch'"
+            },
+            "response": []
+        },
+        {
+            "name": "11. User Agent - Reject Gambling",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID_FROM_STEP_1\",\n  \"advertiserId\": \"did:cardano:casino_advertiser\",\n  \"adCategory\": \"gambling\",\n  \"amountOfferedADA\": 1000,\n  \"creativeCID\": \"QmTestCID\"\n}"
+                },
+                "url": {
+                    "raw": "http://localhost:3005/user-agent/evaluate-offer",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "3005",
+                    "path": [
+                        "user-agent",
+                        "evaluate-offer"
+                    ]
+                },
+                "description": "Test rejection of gambling content (policy violation).\n\nExpected Output:\n- Status: 200\n- status: REJECT\n- reason: 'Policy Violation: Gambling content not allowed'"
+            },
+            "response": []
+        }
+    ]
+}
